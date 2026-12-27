@@ -228,15 +228,30 @@ def write_json(path: str | Path, payload: Mapping[str, Any]) -> Path:
     return destination
 
 
-def append_jsonl(path: str | Path, record: Mapping[str, Any]) -> None:
-    """
-    Appends one JSON record to a JSONL file.
-    """
+def append_jsonl(path, record):
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with destination.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(record, ensure_ascii=False, default=str))
-        handle.write("\n")
+
+    line = json.dumps(
+        record,
+        ensure_ascii=False,
+        default=str
+    ) + "\n"
+
+    if str(destination).startswith("/Volumes/"):
+        existing = (
+            destination.read_text(encoding="utf-8")
+            if destination.exists()
+            else ""
+        )
+
+        destination.write_text(
+            existing + line,
+            encoding="utf-8"
+        )
+    else:
+        with destination.open("a", encoding="utf-8") as handle:
+            handle.write(line)
 
 
 def load_generation_metadata(path: str | None) -> dict[str, Any] | None:
