@@ -40,4 +40,12 @@ dist/
 
 # Datos (opcional, si no quieres subir datasets)
 data/
+!benchmarks/data/
+!benchmarks/data/.gitkeep
 Demo.ipynb
+
+# Benchmark auxiliary lookups and generated datasets
+benchmarks/data/*
+!benchmarks/data/.gitkeep
+benchmarks/datasets/*
+!benchmarks/datasets/.gitkeep
