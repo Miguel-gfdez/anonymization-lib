@@ -1,0 +1,224 @@
+{
+  "name": "scalability",
+  "description": "Selectable scalability configuration. Dataset selection is required so the full matrix is not executed automatically.",
+  "require_explicit_dataset_selection": true,
+  "local_evaluation_max_rows": 10000000,
+  "datasets": [
+    {
+      "id": "pacientes_1000",
+      "path": "benchmarks/datasets/pacientes_1000",
+      "format": "parquet",
+      "rows": 1000
+    },
+    {
+      "id": "pacientes_10000",
+      "path": "benchmarks/datasets/pacientes_10000",
+      "format": "parquet",
+      "rows": 10000
+    },
+    {
+      "id": "pacientes_100000",
+      "path": "benchmarks/datasets/pacientes_100000",
+      "format": "parquet",
+      "rows": 100000
+    },
+    {
+      "id": "pacientes_500000",
+      "path": "benchmarks/datasets/pacientes_500000",
+      "format": "parquet",
+      "rows": 500000
+    },
+    {
+      "id": "pacientes_1000000",
+      "path": "benchmarks/datasets/pacientes_1000000",
+      "format": "parquet",
+      "rows": 1000000
+    },
+    {
+      "id": "pacientes_5000000",
+      "path": "benchmarks/datasets/pacientes_5000000",
+      "format": "parquet",
+      "rows": 5000000
+    },
+    {
+      "id": "pacientes_10000000",
+      "path": "benchmarks/datasets/pacientes_10000000",
+      "format": "parquet",
+      "rows": 10000000
+    },
+    {
+      "id": "pacientes_30000000",
+      "path": "benchmarks/datasets/pacientes_30000000",
+      "format": "parquet",
+      "rows": 30000000
+    },
+    {
+      "id": "pacientes_50000000",
+      "path": "benchmarks/datasets/pacientes_50000000",
+      "format": "parquet",
+      "rows": 50000000
+    },
+    {
+      "id": "pacientes_100000000",
+      "path": "benchmarks/datasets/pacientes_100000000",
+      "format": "parquet",
+      "rows": 100000000
+    }
+  ],
+  "suites": [
+    "metrics",
+    "transformations",
+    "pipeline",
+    "visualizations",
+    "recommendations",
+    "io"
+  ],
+  "warmup_runs": 1,
+  "repetitions": 3,
+  "seed": 42,
+  "persistence": "none",
+  "error_policy": "continue",
+  "collect_advanced_metrics": false,
+  "serialize_figures": false,
+  "generate_reports": true,
+  "measure_cardinality": true,
+  "cardinality_columns": [
+    "GENERO",
+    "EDAD",
+    "CP",
+    "ESTADO_CIVIL",
+    "CIUDAD",
+    "ENFERMEDAD"
+  ],
+  "results_dir": "benchmarks/results",
+  "spark": {
+    "app_name": "anonymization-benchmarks-scalability",
+    "conf": {
+      "spark.sql.shuffle.partitions": "16"
+    }
+  },
+  "metrics": {
+    "sensitive_attribute": "ENFERMEDAD",
+    "quasi_identifier_scenarios": {
+      "A_genero": ["GENERO"],
+      "B_genero_edad": ["GENERO", "EDAD"],
+      "C_genero_edad_cp": ["GENERO", "EDAD", "CP"],
+      "D_genero_edad_cp_estado": ["GENERO", "EDAD", "CP", "ESTADO_CIVIL"]
+    },
+    "k_thresholds": [2, 5],
+    "l_thresholds": [2],
+    "t_thresholds": [0.2],
+    "t_distance_metrics": ["l1"]
+  },
+  "transformations": {
+    "suppression_drop_identifiers": {
+      "technique": "suppression",
+      "columns_modes": {
+        "DNI": "drop",
+        "NOMBRE": "drop",
+        "APELLIDOS": "drop",
+        "TELEFONO": "drop"
+      }
+    },
+    "substitution_full_dni": {
+      "technique": "substitution",
+      "column": "DNI",
+      "replacement_char": "*",
+      "mode": "full"
+    },
+    "generalization_age": {
+      "technique": "generalization",
+      "column": "EDAD",
+      "rules_path": "config/rules/age_numeric.json"
+    },
+    "generalization_birth_year": {
+      "technique": "generalization",
+      "column": "FECHA_NACIMIENTO",
+      "mode": "year"
+    }
+  },
+  "pipelines": {
+    "definitions": {
+      "simple": {
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "DNI": "drop",
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop",
+              "TELEFONO": "drop"
+            }
+          }
+        ]
+      },
+      "complex": {
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop"
+            }
+          },
+          {
+            "technique": "substitution",
+            "column": "DNI",
+            "replacement_char": "*",
+            "mode": "partial",
+            "start": 0,
+            "length": 5
+          },
+          {
+            "technique": "generalization",
+            "column": "EDAD",
+            "rules_path": "config/rules/age_numeric.json"
+          },
+          {
+            "technique": "generalization",
+            "column": "FECHA_NACIMIENTO",
+            "mode": "year"
+          }
+        ]
+      }
+    },
+    "privacy_workflows": {
+      "workflow_after_simple": {
+        "quasi_identifiers": ["GENERO", "EDAD"],
+        "k_threshold": 5,
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "DNI": "drop",
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop",
+              "TELEFONO": "drop"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "visualizations": {
+    "numeric_edad": {
+      "column": "EDAD"
+    },
+    "categorical_enfermedad": {
+      "column": "ENFERMEDAD"
+    },
+    "temporal_fecha_nacimiento": {
+      "column": "FECHA_NACIMIENTO"
+    }
+  },
+  "recommendations": {
+    "k_values": [5],
+    "quasi_identifier_scenarios": {
+      "B_genero_edad": ["GENERO", "EDAD"],
+      "C_genero_edad_cp": ["GENERO", "EDAD", "CP"]
+    }
+  },
+  "io": {
+    "formats": ["parquet"]
+  }
+}

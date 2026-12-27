@@ -1,0 +1,180 @@
+{
+  "name": "smoke",
+  "description": "Minimal reproducible run on a small previously generated dataset.",
+  "datasets": [
+    {
+      "id": "pacientes_1000",
+      "path": "benchmarks/datasets/pacientes_1000",
+      "format": "parquet",
+      "rows": 1000
+    }
+  ],
+  "suites": [
+    "metrics",
+    "transformations",
+    "pipeline",
+    "visualizations",
+    "recommendations",
+    "io"
+  ],
+  "warmup_runs": 1,
+  "repetitions": 1,
+  "seed": 42,
+  "persistence": "none",
+  "error_policy": "continue",
+  "collect_advanced_metrics": false,
+  "serialize_figures": true,
+  "generate_reports": true,
+  "measure_cardinality": true,
+  "cardinality_columns": [
+    "GENERO",
+    "EDAD",
+    "CP",
+    "ESTADO_CIVIL",
+    "ENFERMEDAD",
+    "CIUDAD"
+  ],
+  "results_dir": "benchmarks/results",
+  "spark": {
+    "app_name": "anonymization-benchmarks-smoke",
+    "conf": {
+      "spark.sql.shuffle.partitions": "4"
+    }
+  },
+  "metrics": {
+    "sensitive_attribute": "ENFERMEDAD",
+    "quasi_identifier_scenarios": {
+      "A_genero": ["GENERO"],
+      "B_genero_edad": ["GENERO", "EDAD"]
+    },
+    "k_thresholds": [2],
+    "l_thresholds": [2],
+    "t_thresholds": [0.2],
+    "t_distance_metrics": ["l1"]
+  },
+  "transformations": {
+    "suppression_drop_identifiers": {
+      "technique": "suppression",
+      "columns_modes": {
+        "DNI": "drop",
+        "NOMBRE": "drop",
+        "APELLIDOS": "drop",
+        "TELEFONO": "drop"
+      }
+    },
+    "suppression_null_phone": {
+      "technique": "suppression",
+      "columns_modes": {
+        "TELEFONO": "null"
+      }
+    },
+    "substitution_full_dni": {
+      "technique": "substitution",
+      "column": "DNI",
+      "replacement_char": "*",
+      "mode": "full"
+    },
+    "substitution_partial_dni": {
+      "technique": "substitution",
+      "column": "DNI",
+      "replacement_char": "*",
+      "mode": "partial",
+      "start": 0,
+      "length": 4
+    },
+    "generalization_age": {
+      "technique": "generalization",
+      "column": "EDAD",
+      "rules_path": "config/rules/age_numeric.json"
+    },
+    "generalization_birth_year": {
+      "technique": "generalization",
+      "column": "FECHA_NACIMIENTO",
+      "mode": "year"
+    }
+  },
+  "pipelines": {
+    "definitions": {
+      "simple": {
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "DNI": "drop",
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop",
+              "TELEFONO": "drop"
+            }
+          }
+        ]
+      },
+      "intermediate": {
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "DNI": "drop",
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop",
+              "TELEFONO": "drop"
+            }
+          },
+          {
+            "technique": "generalization",
+            "column": "EDAD",
+            "rules_path": "config/rules/age_numeric.json"
+          },
+          {
+            "technique": "generalization",
+            "column": "ESTADO_CIVIL",
+            "rules_path": "config/rules/estado_civil_categorical.json"
+          }
+        ]
+      }
+    },
+    "privacy_workflows": {
+      "workflow_after_simple": {
+        "quasi_identifiers": ["GENERO", "EDAD"],
+        "k_threshold": 2,
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "DNI": "drop",
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop",
+              "TELEFONO": "drop"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "visualizations": {
+    "numeric_edad": {
+      "column": "EDAD",
+      "top_n_categories": 10,
+      "histogram_bins": 10
+    },
+    "categorical_enfermedad": {
+      "column": "ENFERMEDAD",
+      "top_n_categories": 10,
+      "histogram_bins": 10
+    },
+    "temporal_fecha_nacimiento": {
+      "column": "FECHA_NACIMIENTO",
+      "top_n_categories": 10,
+      "histogram_bins": 10
+    }
+  },
+  "recommendations": {
+    "k_values": [2],
+    "quasi_identifier_scenarios": {
+      "A_genero": ["GENERO"],
+      "B_genero_edad": ["GENERO", "EDAD"]
+    }
+  },
+  "io": {
+    "formats": ["parquet"]
+  }
+}
