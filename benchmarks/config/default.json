@@ -1,0 +1,238 @@
+{
+  "name": "default",
+  "description": "Default experimental configuration for a 10,000-row patient dataset.",
+  "datasets": [
+    {
+      "id": "pacientes_10000",
+      "path": "benchmarks/datasets/pacientes_10000",
+      "format": "parquet",
+      "rows": 10000
+    }
+  ],
+  "suites": [
+    "metrics",
+    "transformations",
+    "pipeline",
+    "visualizations",
+    "recommendations",
+    "io"
+  ],
+  "warmup_runs": 1,
+  "repetitions": 3,
+  "seed": 42,
+  "persistence": "none",
+  "error_policy": "continue",
+  "collect_advanced_metrics": false,
+  "serialize_figures": true,
+  "generate_reports": true,
+  "measure_cardinality": true,
+  "cardinality_columns": [
+    "GENERO",
+    "EDAD",
+    "CP",
+    "ESTADO_CIVIL",
+    "CIUDAD",
+    "ENFERMEDAD",
+    "ALCOHOLISMO",
+    "FUMADOR"
+  ],
+  "results_dir": "benchmarks/results",
+  "spark": {
+    "app_name": "anonymization-benchmarks-default",
+    "conf": {
+      "spark.sql.shuffle.partitions": "8"
+    }
+  },
+  "metrics": {
+    "sensitive_attribute": "ENFERMEDAD",
+    "quasi_identifier_scenarios": {
+      "A_genero": ["GENERO"],
+      "B_genero_edad": ["GENERO", "EDAD"],
+      "C_genero_edad_cp": ["GENERO", "EDAD", "CP"]
+    },
+    "k_thresholds": [2, 5, 10],
+    "l_thresholds": [2, 3],
+    "t_thresholds": [0.2],
+    "t_distance_metrics": ["l1", "jsd"]
+  },
+  "transformations": {
+    "suppression_drop_identifiers": {
+      "technique": "suppression",
+      "columns_modes": {
+        "DNI": "drop",
+        "NOMBRE": "drop",
+        "APELLIDOS": "drop",
+        "TELEFONO": "drop"
+      }
+    },
+    "suppression_null_phone": {
+      "technique": "suppression",
+      "columns_modes": {
+        "TELEFONO": "null"
+      }
+    },
+    "substitution_full_dni": {
+      "technique": "substitution",
+      "column": "DNI",
+      "replacement_char": "*",
+      "mode": "full"
+    },
+    "substitution_partial_phone": {
+      "technique": "substitution",
+      "column": "TELEFONO",
+      "replacement_char": "*",
+      "mode": "partial",
+      "start": 3,
+      "length": 4
+    },
+    "generalization_age": {
+      "technique": "generalization",
+      "column": "EDAD",
+      "rules_path": "config/rules/age_numeric.json"
+    },
+    "generalization_estado_civil": {
+      "technique": "generalization",
+      "column": "ESTADO_CIVIL",
+      "rules_path": "config/rules/estado_civil_categorical.json"
+    },
+    "generalization_birth_month": {
+      "technique": "generalization",
+      "column": "FECHA_NACIMIENTO",
+      "mode": "month",
+      "include_year": true
+    }
+  },
+  "pipelines": {
+    "definitions": {
+      "simple": {
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "DNI": "drop",
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop",
+              "TELEFONO": "drop"
+            }
+          }
+        ]
+      },
+      "intermediate": {
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "DNI": "drop",
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop",
+              "TELEFONO": "drop"
+            }
+          },
+          {
+            "technique": "generalization",
+            "column": "EDAD",
+            "rules_path": "config/rules/age_numeric.json"
+          },
+          {
+            "technique": "generalization",
+            "column": "CP",
+            "rules_path": "config/rules/cp_categorical.json",
+            "default_value": "Otras"
+          }
+        ]
+      },
+      "complex": {
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop"
+            }
+          },
+          {
+            "technique": "substitution",
+            "column": "DNI",
+            "replacement_char": "*",
+            "mode": "partial",
+            "start": 0,
+            "length": 5
+          },
+          {
+            "technique": "substitution",
+            "column": "TELEFONO",
+            "replacement_char": "*",
+            "mode": "full"
+          },
+          {
+            "technique": "generalization",
+            "column": "EDAD",
+            "rules_path": "config/rules/age_numeric.json"
+          },
+          {
+            "technique": "generalization",
+            "column": "FECHA_NACIMIENTO",
+            "mode": "year"
+          },
+          {
+            "technique": "generalization",
+            "column": "ALCOHOLISMO",
+            "rules_path": "config/rules/alcoholismo_categorical.json"
+          }
+        ]
+      }
+    },
+    "privacy_workflows": {
+      "workflow_after_intermediate": {
+        "quasi_identifiers": ["GENERO", "EDAD", "CP"],
+        "k_threshold": 5,
+        "transformations": [
+          {
+            "technique": "suppression",
+            "columns_modes": {
+              "DNI": "drop",
+              "NOMBRE": "drop",
+              "APELLIDOS": "drop",
+              "TELEFONO": "drop"
+            }
+          },
+          {
+            "technique": "generalization",
+            "column": "EDAD",
+            "rules_path": "config/rules/age_numeric.json"
+          }
+        ]
+      }
+    }
+  },
+  "visualizations": {
+    "numeric_edad": {
+      "column": "EDAD"
+    },
+    "categorical_enfermedad": {
+      "column": "ENFERMEDAD"
+    },
+    "categorical_ciudad": {
+      "column": "CIUDAD"
+    },
+    "categorical_genero": {
+      "column": "GENERO",
+      "top_n_categories": 5
+    },
+    "temporal_fecha_nacimiento": {
+      "column": "FECHA_NACIMIENTO"
+    }
+  },
+  "recommendations": {
+    "k_values": [2, 5],
+    "quasi_identifier_scenarios": {
+      "A_genero": ["GENERO"],
+      "B_genero_edad": ["GENERO", "EDAD"],
+      "C_genero_edad_cp": ["GENERO", "EDAD", "CP"],
+      "D_genero_edad_cp_estado": ["GENERO", "EDAD", "CP", "ESTADO_CIVIL"]
+    }
+  },
+  "io": {
+    "formats": ["parquet", "csv", "orc"]
+  }
+}

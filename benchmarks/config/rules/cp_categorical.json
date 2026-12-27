@@ -1,0 +1,6 @@
+{
+  "type": "categorical",
+  "rules": [
+    {"from": ["28001", "28002", "28003", "28004", "28005"], "to": "Madrid capital"}
+  ]
+}

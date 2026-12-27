@@ -1,0 +1,16 @@
+{
+  "name": "databricks",
+  "extends": "scalability.json",
+  "description": "Databricks configuration that reuses the scalability scenarios and resolves datasets from a configurable Unity Catalog volume. Replace the placeholder catalog, schema, and volume names, or override them with --dataset-base-dir and --results-dir.",
+  "dataset_base_dir": "/Volumes/<catalog>/<schema>/<volume>",
+  "results_dir": "/Volumes/<catalog>/<schema>/<results_volume>/benchmark_results",
+  "require_explicit_dataset_selection": true,
+  "collect_advanced_metrics": true,
+  "local_evaluation_max_rows": 10000000,
+  "spark": {
+    "app_name": "anonymization-benchmarks-databricks",
+    "conf": {
+      "spark.sql.shuffle.partitions": "16"
+    }
+  }
+}

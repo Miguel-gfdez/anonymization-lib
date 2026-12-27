@@ -1,0 +1,9 @@
+{
+  "type": "numeric",
+  "rules": [
+    {"min": 0, "max": 17, "value": "0-17"},
+    {"min": 18, "max": 39, "value": "18-39"},
+    {"min": 40, "max": 64, "value": "40-64"},
+    {"min": 65, "max": 120, "value": "65+"}
+  ]
+}

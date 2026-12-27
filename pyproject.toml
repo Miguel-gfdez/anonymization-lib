@@ -23,6 +23,11 @@ dependencies = [
 local = [
     "pyspark==4.2.1"
 ]
+benchmarks = [
+    "dbldatagen==0.4.0.post1",
+    "jmespath>=1.0",
+    "pyparsing>=3.0"
+]
 
 [tool.setuptools]
 package-dir = {"" = "src"}

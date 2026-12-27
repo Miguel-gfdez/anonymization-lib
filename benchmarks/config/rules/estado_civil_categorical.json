@@ -1,0 +1,8 @@
+{
+  "type": "categorical",
+  "rules": [
+    {"from": ["Soltero", "Pareja"], "to": "No casado"},
+    {"from": "Casado", "to": "Casado"},
+    {"from": ["Divorciado", "Viudo"], "to": "Anteriormente casado"}
+  ]
+}

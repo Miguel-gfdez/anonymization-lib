@@ -1,0 +1,7 @@
+{
+  "type": "categorical",
+  "rules": [
+    {"from": "Bajo", "to": "Bajo"},
+    {"from": ["Moderado", "Alto"], "to": "Moderado o alto"}
+  ]
+}
